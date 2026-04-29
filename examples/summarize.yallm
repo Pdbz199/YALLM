@@ -1,0 +1,60 @@
+version: "0.1"
+
+name: summarize_article
+description: Summarize an article into five concise bullet points.
+
+model:
+  provider: openai
+  name: gpt-4.1-mini
+  temperature: 0.2
+  max_tokens: 700
+
+inputs:
+  article:
+    type: string
+    required: true
+    description: The article text to summarize.
+
+prompt:
+  system: |
+    You are a concise technical summarizer.
+    Return only valid JSON.
+  user: |
+    Summarize the following article in exactly five bullet points.
+
+    Article:
+    {{ article }}
+
+output:
+  format: json
+  schema:
+    type: object
+    required:
+      - title
+      - summary
+      - key_points
+    properties:
+      title:
+        type: string
+      summary:
+        type: string
+      key_points:
+        type: array
+        minItems: 5
+        maxItems: 5
+        items:
+          type: string
+
+tests:
+  - name: returns exactly five key points
+    input:
+      article:
+        file: fixtures/article.txt
+    assert:
+      - type: json_schema
+      - type: max_words
+        path: summary
+        value: 100
+      - type: array_length
+        path: key_points
+        value: 5

@@ -1,0 +1,108 @@
+version: "0.1"
+
+name: plan_learning_sprint
+description: Build a short learning plan from inline variables only.
+
+model:
+  provider: openai
+  name: gpt-4.1-mini
+  temperature: 0.2
+  max_tokens: 700
+
+inputs:
+  topic:
+    type: string
+    required: true
+    description: The topic the learner wants to study.
+  experience_level:
+    type: string
+    required: false
+    default: beginner
+  days_available:
+    type: number
+    required: true
+  focus_area:
+    type: string
+    required: false
+    default: practical foundations
+  include_project:
+    type: boolean
+    required: false
+    default: true
+
+prompt:
+  system: |
+    You are a practical technical coach.
+    Return only valid JSON.
+  user: |
+    Create a {{ days_available }}-day learning sprint for {{ topic }} for a {{ experience_level }} learner.
+    Emphasize {{ focus_area }}.
+    {% if include_project %}
+    Include a capstone project suggestion at the end.
+    {% else %}
+    Do not include a capstone project.
+    {% endif %}
+
+    Return JSON that matches this exact shape and top-level field names:
+    {
+      "overview": "short string",
+      "daily_plan": [
+        {
+          "day": 1,
+          "focus": "string",
+          "exercise": "string"
+        }
+      ],
+      "capstone_project": "string"
+    }
+
+    Requirements:
+    - Use exactly {{ days_available }} items in daily_plan.
+    - Do not add extra top-level fields.
+    - Keep overview and capstone_project as plain strings.
+
+output:
+  format: json
+  schema:
+    type: object
+    required:
+      - overview
+      - daily_plan
+      - capstone_project
+    properties:
+      overview:
+        type: string
+      daily_plan:
+        type: array
+        minItems: 1
+        items:
+          type: object
+          required:
+            - day
+            - focus
+            - exercise
+          properties:
+            day:
+              type: number
+            focus:
+              type: string
+            exercise:
+              type: string
+      capstone_project:
+        type: string
+
+tests:
+  - name: three-day sprint includes three daily steps
+    input:
+      topic: SQL fundamentals
+      experience_level: beginner
+      days_available: 3
+      focus_area: query basics and joins
+      include_project: true
+    assert:
+      - type: json_schema
+      - type: array_length
+        path: daily_plan
+        value: 3
+      - type: not_empty
+        path: capstone_project

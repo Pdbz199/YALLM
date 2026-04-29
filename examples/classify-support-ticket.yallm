@@ -1,0 +1,53 @@
+version: "0.1"
+
+name: classify_support_ticket
+description: Classify a support ticket by category, priority, and team.
+
+model:
+  provider: openai
+  name: gpt-4.1-mini
+  temperature: 0
+  max_tokens: 400
+
+inputs:
+  ticket:
+    type: string
+    required: true
+
+prompt:
+  system: |
+    You are a support triage assistant.
+    Return only valid JSON.
+  user: |
+    Classify the following support ticket.
+
+    Ticket:
+    {{ ticket }}
+
+output:
+  format: json
+  schema:
+    type: object
+    required:
+      - category
+      - priority
+      - suggested_team
+    properties:
+      category:
+        type: string
+      priority:
+        type: string
+      suggested_team:
+        type: string
+
+tests:
+  - name: classification includes the expected keys
+    input:
+      ticket:
+        file: fixtures/support-ticket.txt
+    assert:
+      - type: json_schema
+      - type: not_empty
+        path: category
+      - type: not_empty
+        path: suggested_team

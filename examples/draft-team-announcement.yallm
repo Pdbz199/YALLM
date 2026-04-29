@@ -1,0 +1,67 @@
+version: "0.1"
+
+name: draft_team_announcement
+description: Draft a short internal announcement from inline variables only.
+
+model:
+  provider: openai
+  name: gpt-4.1-mini
+  temperature: 0.3
+  max_tokens: 600
+
+inputs:
+  change_name:
+    type: string
+    required: true
+  audience:
+    type: string
+    required: false
+    default: engineering and support teams
+  tone:
+    type: string
+    required: false
+    default: clear and calm
+  due_date:
+    type: string
+    required: false
+    default: next Monday
+  call_to_action:
+    type: string
+    required: false
+    default: reply in the release channel with questions
+
+prompt:
+  system: |
+    You are an internal communications writer.
+    Write clear, compact Markdown.
+  user: |
+    Write a short internal announcement about {{ change_name }} for {{ audience }}.
+    Use a {{ tone }} tone.
+    Mention that teams should be ready by {{ due_date }}.
+    End with this exact call to action: {{ call_to_action }}.
+
+    Include these exact sections:
+    - ## What Changed
+    - ## Why It Matters
+    - ## Next Steps
+
+output:
+  format: markdown
+
+tests:
+  - name: announcement uses required sections
+    input:
+      change_name: the new incident escalation policy
+      audience: engineering managers
+      tone: direct and supportive
+      due_date: May 15
+      call_to_action: post rollout blockers in the release channel
+    assert:
+      - type: contains
+        value: "## What Changed"
+      - type: contains
+        value: "## Why It Matters"
+      - type: contains
+        value: "## Next Steps"
+      - type: min_words
+        value: 40

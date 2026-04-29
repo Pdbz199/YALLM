@@ -1,0 +1,56 @@
+version: "0.1"
+
+name: extract_invoice
+description: Extract structured invoice data from invoice text.
+
+model:
+  provider: openai
+  name: gpt-4.1-mini
+  temperature: 0
+  max_tokens: 500
+
+inputs:
+  invoice_text:
+    type: string
+    required: true
+
+prompt:
+  system: |
+    You are an invoice extraction assistant.
+    Return only valid JSON.
+  user: |
+    Extract the invoice number, vendor, amount, and due date from this invoice.
+
+    Invoice:
+    {{ invoice_text }}
+
+output:
+  format: json
+  schema:
+    type: object
+    required:
+      - invoice_number
+      - vendor
+      - amount
+      - due_date
+    properties:
+      invoice_number:
+        type: string
+      vendor:
+        type: string
+      amount:
+        type: number
+      due_date:
+        type: string
+
+tests:
+  - name: extracted amount is present
+    input:
+      invoice_text:
+        file: fixtures/invoice.txt
+    assert:
+      - type: json_schema
+      - type: not_empty
+        path: invoice_number
+      - type: not_empty
+        path: due_date

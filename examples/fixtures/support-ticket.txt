@@ -1,0 +1,5 @@
+Subject: Customers cannot log in after the latest deployment
+
+Multiple enterprise users report a 500 error when trying to sign in after the
+3:00 PM release. This is blocking normal usage for our billing dashboard.
+

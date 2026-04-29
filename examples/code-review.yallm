@@ -1,0 +1,57 @@
+version: "0.1"
+
+name: code_review
+description: Review a code diff and report risk, issues, and suggestions.
+
+model:
+  provider: openai
+  name: gpt-4.1-mini
+  temperature: 0.1
+  max_tokens: 700
+
+inputs:
+  diff:
+    type: string
+    required: true
+
+prompt:
+  system: |
+    You are a strict software reviewer.
+    Return only valid JSON.
+  user: |
+    Review the following diff.
+
+    Diff:
+    {{ diff }}
+
+output:
+  format: json
+  schema:
+    type: object
+    required:
+      - risk_level
+      - issues
+      - suggestions
+    properties:
+      risk_level:
+        type: string
+      issues:
+        type: array
+        items:
+          type: string
+      suggestions:
+        type: array
+        items:
+          type: string
+
+tests:
+  - name: review includes risk and suggestions
+    input:
+      diff:
+        file: fixtures/diff.txt
+    assert:
+      - type: json_schema
+      - type: not_empty
+        path: risk_level
+      - type: not_empty
+        path: suggestions

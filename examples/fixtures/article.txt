@@ -1,0 +1,5 @@
+YALLM is a small CLI-first project for defining prompt workflows in YAML.
+It keeps prompt text, model settings, input definitions, output schemas, and
+tests in one file. That makes prompt changes easier to review, version, and run
+in CI without scattering the workflow across application code.
+
